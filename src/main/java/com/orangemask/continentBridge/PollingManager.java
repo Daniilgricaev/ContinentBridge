@@ -28,24 +28,23 @@ public class PollingManager {
         }
     }
     public void notifyMessage(Message newMessage){
-        try {
-            Iterator<Map.Entry<SocketChannel,Long>>mapIterator = waiters.entrySet().iterator();
-            while (mapIterator.hasNext()){
-                Map.Entry<SocketChannel,Long>entry = mapIterator.next();
-                if(entry.getValue() < newMessage.getId()){
+        Iterator<Map.Entry<SocketChannel,Long>>mapIterator = waiters.entrySet().iterator();
+        while (mapIterator.hasNext()){
+            try {
+                Map.Entry<SocketChannel, Long> entry = mapIterator.next();
+                if (entry.getValue() < newMessage.getId()) {
                     String json = "{\"hasNew\": true}";
-                    String httpResponse ="HTTP/1.1 200 OK\r\n" +
+                    String httpResponse = "HTTP/1.1 200 OK\r\n" +
                             "Content-Type: application/json\r\n" +
                             "Content-Length: " + json.toString().getBytes(StandardCharsets.UTF_8).length + "\r\n" +
                             "\r\n" + json;
                     entry.getKey().write(ByteBuffer.wrap(httpResponse.getBytes(StandardCharsets.UTF_8)));
+                    entry.getKey().close();
                     mapIterator.remove();
                 }
+            }catch (IOException e) {
+                e.printStackTrace();
             }
-        }catch(IOException e){
-            e.printStackTrace();
-        } catch (RuntimeException e) {
-            e.printStackTrace();
         }
     }
 

@@ -1,5 +1,6 @@
 @param java.util.Queue<com.orangemask.continentBridge.Message> messages
 @param java.nio.channels.SocketChannel currentChannel
+@param long lastId
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -147,6 +148,20 @@
 </div>
 
 <script>
+  const  currLastId = ${lastId};
+  function listenForUpdates(){
+    fetch('/poll?lastId=' + currLastId)
+        .then(response => response.json())
+        .then(data => {
+            if (data.hasNew) {
+                location.reload();
+            }
+        })
+        .catch(() => {
+            setTimeout(listenForUpdates, 1000);
+        });
+  }
+  listenForUpdates();
   const messages = document.getElementById('messages');
   const input = document.getElementById('input');
   function sendMessage() {
@@ -167,11 +182,7 @@
         method: 'POST',
         headers: {'Content-Type': 'text/plain; charset=UTF-8'},
         body: 'message=' + text
-    }).then(()=>location.reload());
-    fetch('/get', {
-        method: 'GET',
-        headers: {'Content-Type: text/html; charset=UTF-8'},
-    }).then(()=>location.reload());
+    })
   }
 
   input.addEventListener('keydown', e => {

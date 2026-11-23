@@ -15,6 +15,7 @@ import java.util.Map;
 
 
 public class HandleRequest {
+    private static final PollingManager longPolling = new PollingManager();
     public static void handleRequest(SelectionKey key) throws IOException {
         SocketChannel channel = (SocketChannel) key.channel();
         ByteBuffer buf = ByteBuffer.allocate(1024);
@@ -22,7 +23,6 @@ public class HandleRequest {
         int byteRead = channel.read(buf);
 
         if(byteRead == -1){
-            ClientManager.remove(channel);
             key.cancel();
             channel.close();
             System.out.println("Client disconnected ");
@@ -46,13 +46,26 @@ public class HandleRequest {
                         StringOutput output = new StringOutput();
                         stringObjectMap.put("messages", Messages.getMessages());
                         stringObjectMap.put("currentChannel", channel);
-                        templateEngine.render("index.jte",stringObjectMap,output);
-                        String httpGET = "HTTP/1.1 200 OK\r\n" +
-                                "Content-Type: text/html; charset=UTF-8\r\n" +
-                                "Content-Length: " + output.toString().getBytes(StandardCharsets.UTF_8).length + "\r\n" +
-                                "\r\n" +
-                                output;
-                        channel.write(ByteBuffer.wrap(httpGET.getBytes(StandardCharsets.UTF_8)));
+                        stringObjectMap.put("lastId" , Messages.actualID());
+                        String path = method[1];
+                        if(path.equals("/")) {
+                            templateEngine.render("index.jte", stringObjectMap, output);
+                            String httpGET = "HTTP/1.1 200 OK\r\n" +
+                                    "Content-Type: text/html; charset=UTF-8\r\n" +
+                                    "Content-Length: " + output.toString().getBytes(StandardCharsets.UTF_8).length + "\r\n" +
+                                    "\r\n" +
+                                    output;
+                            channel.write(ByteBuffer.wrap(httpGET.getBytes(StandardCharsets.UTF_8)));
+                            channel.close();
+                        }
+                        if(path.startsWith("/poll")){
+                            if(method.length >= 2){
+                                int index = path.indexOf("=");
+                                String sub = path.substring(index + 1);
+                                Long ID = Long.parseLong(sub);
+                                longPolling.waitMessage(channel, ID);
+                            }
+                        }
                     }catch(TemplateException templateException){
                         templateException.printStackTrace();
                     }
@@ -77,6 +90,9 @@ public class HandleRequest {
                             "Content-Length: 0\r\n" +
                             "\r\n";
                     channel.write(ByteBuffer.wrap(httpPOST.getBytes(StandardCharsets.UTF_8)));
+                    Message messageUser = new Message(Messages.actualID(),message,channel);
+                    longPolling.notifyMessage(messageUser);
+                    channel.close();
                 }
             }
         }

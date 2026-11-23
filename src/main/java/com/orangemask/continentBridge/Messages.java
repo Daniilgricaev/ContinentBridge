@@ -15,7 +15,7 @@ public class Messages {
         messages.add(new Message(messageID,message,sender));
     }
     public static long actualID(){
-        return userMessage.getId();
+       return id.get();
     }
     public static int queueSize(){
         return messages.size();
