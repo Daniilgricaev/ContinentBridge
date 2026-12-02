@@ -7,7 +7,7 @@ import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 
 import static com.orangemask.continentBridge.Accept.accept;
-import static com.orangemask.continentBridge.HandleRequest.handleRequest;
+import static com.orangemask.continentBridge.Request.HandleRequest.handleRequest;
 
 public class ServerSocket {
     private static final int PORT = 8080;
