@@ -9,6 +9,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PollingManager {
+    private static final PollingManager INSTANCE = new PollingManager();
+    private PollingManager(){
+    }
+    public static PollingManager getInstance(){
+        return INSTANCE;
+    }
     private Map<SocketChannel,Long> waiters = new ConcurrentHashMap<>();
     public void waitMessage(SocketChannel channel, long lastID){
         if(Messages.actualID() > lastID){

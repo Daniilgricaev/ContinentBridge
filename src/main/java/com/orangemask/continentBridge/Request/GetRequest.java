@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class GetRequest {
-    private final PollingManager polling = new PollingManager();
+    private final HandleRequest request = new HandleRequest();
     public void getRequest(SocketChannel channel, String[] method)throws IOException {
         try {
             DirectoryCodeResolver codeResolver = new DirectoryCodeResolver(Paths.get("src/main/resources/jte"));
@@ -43,7 +43,7 @@ public class GetRequest {
                     int index = path.indexOf("=");
                     String sub = path.substring(index + 1);
                     long ID = Long.parseLong(sub);
-                    polling.waitMessage(channel, ID);
+                    PollingManager.getInstance().waitMessage(channel, ID);
                 }
             }
         }catch(TemplateException templateException){
