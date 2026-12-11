@@ -10,7 +10,7 @@ import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 
 public class PostRequest {
-    public void postRequest(SocketChannel channel, String message, Messages messages)throws IOException {
+    public void postRequest(SocketChannel channel, String userID, String message, Messages messages)throws IOException {
         int index = message.indexOf("\r\n\r\n");
         if(index != -1){
             String body = message.substring(index + 4);
@@ -21,16 +21,15 @@ public class PostRequest {
             }
             if(start.equals("message=")){
                 String cleanMessage = body.substring(8);
-                messages.setMessages(channel , cleanMessage);
+                messages.setMessages(channel ,userID, cleanMessage);
             }
-        } 
-
+        }
         String httpPOST = "HTTP/1.1 200 OK\r\n" +
                 "Location: /\r\n" +
                 "Content-Length: 0\r\n" +
                 "\r\n";
         channel.write(ByteBuffer.wrap(httpPOST.getBytes(StandardCharsets.UTF_8)));
-        Message messageUser = new Message(Messages.actualID(),message,channel);
+        Message messageUser = new Message(Messages.actualID(),userID,message,channel);
         PollingManager.getInstance().notifyMessage(messageUser);
         channel.close();
     }

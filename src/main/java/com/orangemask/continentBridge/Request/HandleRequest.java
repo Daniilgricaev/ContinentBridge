@@ -8,6 +8,21 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 
 public class HandleRequest {
+    public static String extractUserId(String message){
+        int userIdIndex = message.indexOf("clientId=");
+        if(userIdIndex == -1){
+            return null;
+        }
+        int i = userIdIndex + "clientId=".length();
+        int end = i;
+        while((end < message.length())
+                && (message.charAt(end) != '\r'
+                && (message.charAt(end) != '\n')
+                && (message.charAt(end) != ';'))){
+            end++;
+        }
+        return message.substring(i , end);
+    }
     public static void handleRequest(SelectionKey key) throws IOException {
         SocketChannel channel = (SocketChannel) key.channel();
         ByteBuffer buf = ByteBuffer.allocate(1024);
@@ -24,6 +39,7 @@ public class HandleRequest {
         String message = new String(buf.array(),0,byteRead).trim();
         System.out.println(message);
         String[] lines = message.split("\r\n");
+        String userID = extractUserId(message);
         if(lines.length > 0){
             String firstLine = lines[0];
             String[] method = firstLine.split(" ");
@@ -33,14 +49,14 @@ public class HandleRequest {
                 if(res.equals("GET")){
                     try {
                        GetRequest request = new GetRequest();
-                       request.getRequest(channel,method);
+                       request.getRequest(channel,userID,method);
                     }catch(TemplateException templateException){
                         templateException.printStackTrace();
                     }
                 }
                 if(res.equals("POST")){
                    PostRequest request = new PostRequest();
-                   request.postRequest(channel,message,messages);
+                   request.postRequest(channel,userID,message,messages);
                 }
             }
         }

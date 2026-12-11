@@ -15,10 +15,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class GetRequest {
     private final HandleRequest request = new HandleRequest();
-    public void getRequest(SocketChannel channel, String[] method)throws IOException {
+    public void getRequest(SocketChannel channel,String userID, String[] method)throws IOException {
         try {
             DirectoryCodeResolver codeResolver = new DirectoryCodeResolver(Paths.get("src/main/resources/jte"));
             TemplateEngine templateEngine = TemplateEngine.create(codeResolver, ContentType.Html);
@@ -27,12 +28,17 @@ public class GetRequest {
             stringObjectMap.put("messages", Messages.getMessages());
             stringObjectMap.put("currentChannel", channel);
             stringObjectMap.put("lastId" , Messages.actualID());
+            if(userID == null){
+                userID = UUID.randomUUID().toString();
+            }
+            stringObjectMap.put("userID", userID);
             String path = method[1];
             if(path.equals("/")) {
                 templateEngine.render("index.jte", stringObjectMap, output);
                 String httpGET = "HTTP/1.1 200 OK\r\n" +
                         "Content-Type: text/html; charset=UTF-8\r\n" +
                         "Content-Length: " + output.toString().getBytes(StandardCharsets.UTF_8).length + "\r\n" +
+                        "Set-Cookie: clientId=" + userID + ";Path=/;HttpOnly\r\n" +
                         "\r\n" +
                         output;
                 channel.write(ByteBuffer.wrap(httpGET.getBytes(StandardCharsets.UTF_8)));

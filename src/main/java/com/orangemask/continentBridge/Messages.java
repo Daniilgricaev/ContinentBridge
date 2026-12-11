@@ -8,11 +8,12 @@ import java.util.concurrent.atomic.AtomicLong;
 public class Messages {
     private static final Queue<Message>messages = new ConcurrentLinkedDeque<>();
     private static final AtomicLong id = new AtomicLong(0);
-    private static Message userMessage;
+    private static final AtomicLong userId = new AtomicLong(0);
     private static long messageID;
-    public static void setMessages(SocketChannel sender, String message){
+    private static String userID;
+    public static void setMessages(SocketChannel sender, String userID, String message){
         messageID = id.incrementAndGet();
-        messages.add(new Message(messageID,message,sender));
+        messages.add(new Message(messageID,userID,message,sender));
     }
     public static long actualID(){
        return id.get();

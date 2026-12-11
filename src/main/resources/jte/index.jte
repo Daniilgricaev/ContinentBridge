@@ -1,5 +1,5 @@
 @param java.util.Queue<com.orangemask.continentBridge.Message> messages
-@param java.nio.channels.SocketChannel currentChannel
+@param String userID
 @param long lastId
 <!DOCTYPE html>
 <html lang="ru">
@@ -134,7 +134,7 @@
   <div class="chat-header">Chat</div>
   <div class="messages" id="messages">
     @for(var m : messages)
-        @if(m.getSender() == currentChannel)
+        @if(userID != null && userID.equals(m.getUserID()))
             <div class="msg me">${m.getMessage()}</div>
         @else
             <div class="msg other">${m.getMessage()}</div>

@@ -6,12 +6,22 @@ public class Message {
     private String message;
     private SocketChannel sender;
     private Long id;
+    private String userID;
 
     public Message(){}
-    public Message(Long id, String message, SocketChannel sender){
+    public Message(Long id, String  userID, String message, SocketChannel sender){
         this.id = id;
+        this.userID = userID;
         this.message = message;
         this.sender = sender;
+    }
+
+    public String getUserID(){
+        return userID;
+    }
+
+    public void setUserID(String userID){
+        this.userID = userID;
     }
 
     public String getMessage() {
