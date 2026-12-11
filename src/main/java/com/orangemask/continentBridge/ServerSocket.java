@@ -21,9 +21,17 @@ public class ServerSocket {
         System.out.println("Server started on port " + PORT);
         while(true){
             selector.select();
-            for(SelectionKey key : selector.selectedKeys()){
-                if (key.isAcceptable()) accept(selector, serverSocket);
-                if (key.isReadable()) handleRequest(key);
+            for (SelectionKey key : selector.selectedKeys()) {
+                try {
+                    if (key.isAcceptable()) accept(selector, serverSocket);
+                    if (key.isReadable()) handleRequest(key);
+                }catch (IOException ioe){
+                    System.out.println(ioe.getMessage());
+                }catch (RuntimeException re){
+                    System.out.println(re.getMessage());
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
             }
             selector.selectedKeys().clear();
         }

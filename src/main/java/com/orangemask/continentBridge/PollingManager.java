@@ -48,8 +48,9 @@ public class PollingManager {
                     entry.getKey().close();
                     mapIterator.remove();
                 }
-            }catch (IOException e) {
-                e.printStackTrace();
+            }catch (IOException ioe) {
+                mapIterator.remove();
+                System.out.println(ioe.getMessage());
             }
         }
     }
