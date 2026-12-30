@@ -26,7 +26,6 @@ public class HandleRequest {
     public static void handleRequest(SelectionKey key) throws IOException {
         SocketChannel channel = (SocketChannel) key.channel();
         ByteBuffer buf = ByteBuffer.allocate(1024);
-        Messages messages = new Messages();
         int byteRead = channel.read(buf);
 
         if(byteRead == -1){

@@ -52,8 +52,19 @@ public class GetRequest {
                     PollingManager.getInstance().waitMessage(channel, ID);
                 }
             }
-        }catch(TemplateException templateException){
-            templateException.printStackTrace();
+        }catch(TemplateException Te){
+            try {
+                channel.close();
+            }catch (IOException IOe){
+                IOe.printStackTrace();
+            }
+            Te.printStackTrace();
+        }catch (RuntimeException RTe){
+            try {
+                channel.close();
+            }catch (IOException IOe){
+                IOe.printStackTrace();
+            }
         }
     }
 }
