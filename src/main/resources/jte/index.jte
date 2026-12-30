@@ -148,14 +148,16 @@
 </div>
 
 <script>
-  const  currLastId = ${lastId};
+  let currLastId = ${lastId};
   function listenForUpdates(){
     fetch('/poll?lastId=' + currLastId)
         .then(response => response.json())
         .then(data => {
             if (data.hasNew) {
                 location.reload();
+                return;
             }
+            listenForUpdates();
         })
         .catch(() => {
             setTimeout(listenForUpdates, 1000);

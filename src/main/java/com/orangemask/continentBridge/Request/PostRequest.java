@@ -10,18 +10,12 @@ import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 
 public class PostRequest {
-    public void postRequest(SocketChannel channel, String userID, String message, Messages messages)throws IOException {
-        int index = message.indexOf("\r\n\r\n");
-        if(index != -1){
-            String body = message.substring(index + 4);
-            String start= "";
-            for(int i = 0;i <= 7;i++){
-                char a = body.charAt(i);
-                start = start + a;
-            }
-            if(start.equals("message=")){
-                String cleanMessage = body.substring(8);
-                messages.setMessages(channel ,userID, cleanMessage);
+    public void postRequest(SocketChannel channel, String userID, String message)throws IOException {
+        int headerEdge = message.indexOf("\r\n\r\n");
+        if(headerEdge != -1){
+            String body = message.substring(headerEdge + 4);
+            if(body.startsWith("message=")){
+                Messages.setMessages(channel ,userID, body.substring("message=".length()));
             }
         }
         String httpPOST = "HTTP/1.1 200 OK\r\n" +

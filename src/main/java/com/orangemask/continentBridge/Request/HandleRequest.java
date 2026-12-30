@@ -56,7 +56,7 @@ public class HandleRequest {
                 }
                 if(res.equals("POST")){
                    PostRequest request = new PostRequest();
-                   request.postRequest(channel,userID,message,messages);
+                   request.postRequest(channel,userID,message);
                 }
             }
         }
